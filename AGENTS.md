@@ -9,7 +9,7 @@ Guidance for AI coding agents working in this repository.
 
 ## What this is
 
-Nextcloud app `user_external` (namespace `OCA\UserExternal`): user backends that authenticate logins against remote services (IMAP, FTP, SMB, SSH, WebDAV, HTTP BasicAuth, XMPP). Passwords are never stored locally. Supports Nextcloud 31–35, PHP 8.1+ (`appinfo/info.xml`, `composer.json`). Admin-facing configuration docs live in `README.md`; there is no separate specification document.
+Nextcloud app `user_external` (namespace `OCA\UserExternal`): user backends that authenticate logins against remote services (IMAP, FTP, SMB, SSH, WebDAV, HTTP BasicAuth, XMPP). Passwords are never stored locally. Supports Nextcloud 31–36, PHP 8.1+ (`appinfo/info.xml`, `composer.json`). Admin-facing configuration docs live in `README.md`; there is no separate specification document.
 
 ## Commands
 
