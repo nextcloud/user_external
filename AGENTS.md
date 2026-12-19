@@ -46,7 +46,7 @@ Each backend subclass (`lib/IMAP.php`, `lib/FTP.php`, …) only implements `chec
 
 - **Compiled assets are committed**: `js/user_external-adminSettings.mjs` and its `.license` file. After any change under `src/` or to npm dependencies, run `npm run build` and commit the result; the Node workflow fails if the build output differs from what is committed.
 - **Commit messages** follow Conventional Commits (`feat:`, `fix:`, `ci:` …), enforced by `block-unconventional-commits.yml`. PRs use `.github/pull_request_template.md`.
-- **Licensing**: the app is `AGPL-3.0-or-later`. New files get an SPDX header (`SPDX-FileCopyrightText: <year> Nextcloud GmbH and Nextcloud contributors` / `SPDX-License-Identifier: AGPL-3.0-or-later`), as in `templates/admin.php`. Workflow files synced from `nextcloud/.github` carry MIT headers; leave those as they are.
+- **Licensing**: the app is `AGPL-3.0-or-later`. New files get an SPDX header (`SPDX-FileCopyrightText: <year> Nextcloud GmbH and Nextcloud contributors` / `SPDX-License-Identifier: AGPL-3.0-or-later`), as in `templates/admin.php`. Files that cannot carry a header (JSON, lock files, images) are annotated in `REUSE.toml`; `reuse lint` must pass. Workflow files synced from `nextcloud/.github` carry their own MIT or CC0 headers; leave those as they are.
 
 ## CI
 

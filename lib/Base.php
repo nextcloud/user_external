@@ -1,12 +1,9 @@
 <?php
 
 /**
- * @author Jonas Sulzer <jonas@violoncello.ch>
- * @author Christian Weiske <cweiske@cweiske.de>
- * @copyright (c) 2014 Christian Weiske <cweiske@cweiske.de>
- * This file is licensed under the Affero General Public License version 3 or
- * later.
- * See the COPYING-README file.
+ * SPDX-FileCopyrightText: 2016-2026 Nextcloud GmbH and Nextcloud contributors
+ * SPDX-FileCopyrightText: 2013-2014 Christian Weiske <cweiske@cweiske.de>
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
 namespace OCA\UserExternal;
@@ -22,12 +19,6 @@ use Psr\Log\LoggerInterface;
  * on their first login in a local table.
  * This is required for making many of the user-related ownCloud functions
  * work, including sharing files with them.
- *
- * @category Apps
- * @package  UserExternal
- * @author   Christian Weiske <cweiske@cweiske.de>
- * @license  http://www.gnu.org/licenses/agpl AGPL
- * @link     http://github.com/owncloud/apps
  */
 abstract class Base extends \OC\User\Backend {
 	protected string $backend = '';
