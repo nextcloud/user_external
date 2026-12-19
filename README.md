@@ -128,19 +128,19 @@ The `smbclient` executable needs to be installed and accessible within `$PATH`.
 WebDAV
 ------
 
-Authenticate users by a WebDAV call. You can use any WebDAV server, Nextcloud server or other web server to authenticate. It should return http 200 for right credentials and http 401 for wrong ones.
+Checks logins against any HTTP(S) server that protects a URL with a password, for example a WebDAV share or the `remote.php/dav` endpoint of another Nextcloud. For each login the backend sends a `HEAD` request with the entered credentials to the configured URL. A `2xx` response accepts the login; any other response rejects it. Redirects are not followed, so the URL has to point directly at the protected resource.
 
-Attention: This app is not compatible with the LDAP user and group backend. This app is not the WebDAV interface of Nextcloud, if you don't understand what it does then do not enable it.
+This backend only verifies passwords against a remote server and has nothing to do with Nextcloud's own WebDAV interface. Combining it with the LDAP user and group backend is not supported.
 
 ### Configuration
-The only supported parameter is the URL of the web server.
+The first parameter is the URL to check against. It has to start with `http://` or `https://` and must not contain a user name or password. The optional second parameter selects the HTTP authentication scheme: `basic` (the default) or `digest`. Digest authentication supports the `MD5` algorithm, with `qop=auth` or without `qop`.
 
 Add the following to your `config.php`:
 
     'user_backends' => array(
         array(
             'class' => '\OCA\UserExternal\WebDavAuth',
-            'arguments' => array('https://example.com/webdav'),
+            'arguments' => array('https://example.com/webdav', 'basic'),
         ),
     ),
 
