@@ -13,6 +13,7 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -153,6 +154,28 @@ class WebDavAuthTest extends TestCase {
 		$backend->fetchResponses = [['HTTP/1.1 401 Unauthorized']];
 
 		$this->assertFalse($backend->checkPassword('user', 'wrongpass'));
+	}
+
+	public static function statusLineProvider(): array {
+		return [
+			'HTTP/1.1 200' => ['HTTP/1.1 200 OK', true],
+			'HTTP/1.0 204' => ['HTTP/1.0 204 No Content', true],
+			'HTTP/2 without reason phrase' => ['HTTP/2 207', true],
+			'HTTP/1.1 401' => ['HTTP/1.1 401 Unauthorized', false],
+			'HTTP/1.1 500' => ['HTTP/1.1 500 Internal Server Error', false],
+			'malformed status line' => ['200 OK', false],
+			'four-digit code' => ['HTTP/1.1 2000 OK', false],
+			'empty status line' => ['', false],
+		];
+	}
+
+	#[DataProvider('statusLineProvider')]
+	public function testBasicAuthStatusLine(string $statusLine, bool $accepted): void {
+		$backend = $this->makeBackend();
+		$backend->fetchResponses = [[$statusLine]];
+		$this->db->method('getQueryBuilder')->willReturn($this->mockQueryBuilder(1));
+
+		$this->assertSame($accepted ? 'user' : false, $backend->checkPassword('user', 'pass'));
 	}
 
 	public function testBasicAuthConnectionFailureReturnsFalse(): void {
@@ -336,6 +359,14 @@ class WebDavAuthTest extends TestCase {
 			['HTTP/1.1 401 Unauthorized', 'WWW-Authenticate: Digest realm="r", nonce="n", qop="auth-int"'],
 		];
 		$this->logger->expects($this->atLeast(1))->method('error');
+
+		$this->assertFalse($backend->checkPassword('user', 'pass'));
+	}
+
+	public function testDigestAuthRedirectedChallengeReturnsFalse(): void {
+		$backend = $this->makeBackend('https://example.com/dav', 'digest');
+		$backend->fetchResponses = [['HTTP/1.1 301 Moved Permanently', 'Location: https://other.example/dav']];
+		$this->logger->expects($this->once())->method('error');
 
 		$this->assertFalse($backend->checkPassword('user', 'pass'));
 	}

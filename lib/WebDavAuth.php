@@ -73,8 +73,8 @@ class WebDavAuth extends Base {
 			return false;
 		}
 
-		$returnCode = substr($responseHeaders[0], 9, 3);
-		if (str_starts_with($returnCode, '2')) {
+		$status = $this->statusCode($responseHeaders);
+		if ($status >= 200 && $status < 300) {
 			$this->storeUser($uid);
 			return $uid;
 		}
@@ -99,10 +99,10 @@ class WebDavAuth extends Base {
 			return null;
 		}
 
-		$returnCode = substr($responseHeaders[0], 9, 3);
-		if (str_starts_with($returnCode, '3')) {
+		$status = $this->statusCode($responseHeaders);
+		if ($status >= 300 && $status < 400) {
 			$this->logger->error(
-				'WebDAV URL returned a redirect (' . $returnCode . '). Redirects are not followed for authenticated requests to prevent credential leaking.',
+				'WebDAV URL returned a redirect (' . $status . '). Redirects are not followed for authenticated requests to prevent credential leaking.',
 				['app' => 'user_external'],
 			);
 			return null;
@@ -129,10 +129,10 @@ class WebDavAuth extends Base {
 			return null;
 		}
 
-		$challengeCode = substr($challengeHeaders[0], 9, 3);
-		if (str_starts_with($challengeCode, '3')) {
+		$challengeStatus = $this->statusCode($challengeHeaders);
+		if ($challengeStatus >= 300 && $challengeStatus < 400) {
 			$this->logger->error(
-				'WebDAV Digest challenge returned a redirect (' . $challengeCode . '). Redirects are not followed to prevent sending credentials to an unintended host.',
+				'WebDAV Digest challenge returned a redirect (' . $challengeStatus . '). Redirects are not followed to prevent sending credentials to an unintended host.',
 				['app' => 'user_external'],
 			);
 			return null;
@@ -234,16 +234,29 @@ class WebDavAuth extends Base {
 			return null;
 		}
 
-		$authCode = substr($responseHeaders[0], 9, 3);
-		if (str_starts_with($authCode, '3')) {
+		$status = $this->statusCode($responseHeaders);
+		if ($status >= 300 && $status < 400) {
 			$this->logger->error(
-				'WebDAV Digest authenticated request returned a redirect (' . $authCode . '). Redirects are not followed to prevent credential leaking.',
+				'WebDAV Digest authenticated request returned a redirect (' . $status . '). Redirects are not followed to prevent credential leaking.',
 				['app' => 'user_external'],
 			);
 			return null;
 		}
 
 		return $responseHeaders;
+	}
+
+	/**
+	 * Read the HTTP status code from the status line of a response.
+	 *
+	 * @param string[] $headers Response headers, status line first
+	 * @return int The status code, or 0 if the status line is missing or malformed
+	 */
+	private function statusCode(array $headers): int {
+		if (preg_match('#^HTTP/\S+\s+(\d{3})\b#', $headers[0] ?? '', $match) !== 1) {
+			return 0;
+		}
+		return (int)$match[1];
 	}
 
 	private function escapeDigestValue(string $value): string {
