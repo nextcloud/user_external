@@ -11,7 +11,7 @@
     "type": "git",
     "url": "https://github.com/nextcloud/user_external"
   },
-  "license": "AGPL-3.0-or-later",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
     "build": "vite --mode production build",
