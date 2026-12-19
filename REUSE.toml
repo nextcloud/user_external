@@ -18,6 +18,12 @@ SPDX-FileCopyrightText = "2026 Nextcloud GmbH and Nextcloud contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
 [[annotations]]
+path = ["screenshots/*.png"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Nextcloud GmbH and Nextcloud contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
 path = ["img/app.svg"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = ["2016-2026 Nextcloud GmbH and Nextcloud contributors", "2015 ownCloud, Inc."]
