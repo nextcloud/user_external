@@ -64,7 +64,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 9.6.0
 	- license: AGPL-3.0-or-later
 - @vitejs/plugin-vue
-	- version: 6.0.5
+	- version: 6.1.2
 	- license: MIT
 - @vue/reactivity
 	- version: 3.5.48
@@ -103,7 +103,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 7.3.8
 	- license: MIT
 - vite-plugin-node-polyfills
-	- version: 0.24.0
+	- version: 0.28.0
 	- license: MIT
 - vue-material-design-icons
 	- version: 5.3.1
