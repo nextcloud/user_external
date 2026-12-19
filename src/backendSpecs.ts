@@ -76,6 +76,7 @@ export const BACKEND_SPECS: Record<BackendClass, BackendSpec> = {
 		label: 'WebDAV',
 		fields: [
 			{ key: 'url', label: 'WebDAV URL', type: 'text', required: true },
+			{ key: 'authType', label: 'Authentication type', type: 'select', options: ['basic', 'digest'], optionLabels: ['Basic', 'Digest'], default: 'basic' },
 		],
 	},
 	'\\OCA\\UserExternal\\XMPP': {
