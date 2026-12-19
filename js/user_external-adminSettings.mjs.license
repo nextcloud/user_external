@@ -100,7 +100,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 4.1.0-dev.1
 	- license: AGPL-3.0-or-later
 - vite
-	- version: 7.3.5
+	- version: 7.3.8
 	- license: MIT
 - vite-plugin-node-polyfills
 	- version: 0.24.0
