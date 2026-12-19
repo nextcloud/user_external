@@ -1,6 +1,6 @@
 {
   "name": "user_external",
-  "version": "4.1.0-dev.1",
+  "version": "4.1.0",
   "private": true,
   "description": "External user authentication backends for Nextcloud",
   "homepage": "https://github.com/nextcloud/user_external",

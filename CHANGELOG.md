@@ -4,6 +4,27 @@ Starting from v3.0.0, all notable changes to this project will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.0] - 2026-12-19
+
+### Added
+- Admin settings page to configure the authentication backends
+  [#285](https://github.com/nextcloud/user_external/pull/285) [#354](https://github.com/nextcloud/user_external/pull/354) [#360](https://github.com/nextcloud/user_external/pull/360) @miaulalala
+- HTTP Digest authentication for the WebDAV backend
+  [#287](https://github.com/nextcloud/user_external/pull/287) @miaulalala
+- Choose the SASL mechanism of the IMAP backend via login options
+  [#312](https://github.com/nextcloud/user_external/pull/312) @qaxi
+- Screenshots for the app store
+  [#362](https://github.com/nextcloud/user_external/pull/362)
+
+### Changed
+- Make compatible with Nextcloud 35 and 36
+  [#317](https://github.com/nextcloud/user_external/pull/317) @kdomke [#361](https://github.com/nextcloud/user_external/pull/361)
+- Rewrite the WebDAV section of the README
+  [#359](https://github.com/nextcloud/user_external/pull/359)
+- Use SPDX licence identifiers and make the app REUSE compliant
+  [#355](https://github.com/nextcloud/user_external/pull/355) [#356](https://github.com/nextcloud/user_external/pull/356)
+- Dependency updates
+
 ## [4.0.0] - 2026-04-15
 
 - Make compatible with Nextcloud 31, 32, 33, and 34
