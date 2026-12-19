@@ -6,6 +6,7 @@
  * later.
  * See the COPYING-README file.
  */
+
 namespace OCA\UserExternal;
 
 /**
