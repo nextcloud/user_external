@@ -9,7 +9,7 @@
 	<id>user_external</id>
 	<name>External user authentication</name>
 	<summary>Use external user authentication methods like IMAP, SMB, FTP, WebDAV, HTTP BasicAuth, SSH and XMPP</summary>
-	<description><![CDATA[Use external user authentication methods to give users acces to your Nextcloud instance:
+	<description><![CDATA[Use external user authentication methods to give users access to your Nextcloud instance:
 
 * IMAP
 * SMB
@@ -37,6 +37,9 @@ Read the [documentation](https://github.com/nextcloud/user_external#readme) to l
 	<website>https://github.com/nextcloud/user_external/</website>
 	<bugs>https://github.com/nextcloud/user_external/issues</bugs>
 	<repository type="git">https://github.com/nextcloud/user_external.git</repository>
+	<screenshot>https://raw.githubusercontent.com/nextcloud/user_external/master/screenshots/1-imap-backend.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/nextcloud/user_external/master/screenshots/2-multiple-backends.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/nextcloud/user_external/master/screenshots/3-add-backend.png</screenshot>
 	<dependencies>
 		<nextcloud min-version="31" max-version="36" />
 	</dependencies>
