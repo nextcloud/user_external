@@ -10,12 +10,6 @@ namespace OCA\UserExternal;
 
 /**
  * User authentication against a FTP/FTPS server
- *
- * @category Apps
- * @package  UserExternal
- * @author   Robin Appelman <icewind@owncloud.com>
- * @license  http://www.gnu.org/licenses/agpl AGPL
- * @link     http://github.com/owncloud/apps
  */
 class FTP extends Base {
 	private $host;

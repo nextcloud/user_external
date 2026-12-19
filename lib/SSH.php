@@ -10,12 +10,6 @@ namespace OCA\UserExternal;
 
 /**
  * User authentication against a SSH server
- *
- * @category Apps
- * @package  UserExternal
- * @author   David Fullard <dave@theinternetmonkey.com>
- * @license  http://www.gnu.org/licenses/agpl AGPL
- * @link     http://github.com/owncloud/apps
  */
 
 class SSH extends Base {

@@ -10,11 +10,6 @@ namespace OCA\UserExternal;
 
 /**
  * User authentication against a XMPP Prosody MySQL database
- *
- * @category Apps
- * @package  UserExternal
- * @author   Sebastian Sterk https://wiuwiu.de/Imprint
- * @license  http://www.gnu.org/licenses/agpl AGPL
  */
 class XMPP extends Base {
 	private $host;

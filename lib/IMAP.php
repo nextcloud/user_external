@@ -15,12 +15,6 @@ use Psr\Log\LoggerInterface;
 
 /**
  * User authentication against an IMAP mail server
- *
- * @category Apps
- * @package  UserExternal
- * @author   Robin Appelman <icewind@owncloud.com>
- * @license  http://www.gnu.org/licenses/agpl AGPL
- * @link     http://github.com/owncloud/apps
  */
 class IMAP extends Base {
 	private $mailbox;

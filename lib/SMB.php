@@ -10,12 +10,6 @@ namespace OCA\UserExternal;
 
 /**
  * User authentication via samba (smbclient)
- *
- * @category Apps
- * @package  UserExternal
- * @author   Robin Appelman <icewind@owncloud.com>
- * @license  http://www.gnu.org/licenses/agpl AGPL
- * @link     http://github.com/owncloud/apps
  */
 class SMB extends Base {
 	private $host;
