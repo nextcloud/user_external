@@ -14,19 +14,23 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 concurrency:
   group: fixup-${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
-  block-fixup-merge:
-    runs-on: ubuntu-latest-low
-    if: ${{ !github.event.pull_request.draft }}
-    name: block-fixup-merge
+  commit-message-check:
+    if: github.event.pull_request.draft == false
+
+    permissions:
+      pull-requests: write
+    name: Block fixup and squash commits
+
+    runs-on: ${{ fromJSON(vars.RUNS_ON_UBUNTU_LATEST_LOW || '"ubuntu-latest-low"') }}
+
     steps:
-      - name: Block fixup and squash commits
+      - name: Run check
         uses: skjnldsv/block-fixup-merge-action@c138ea99e45e186567b64cf065ce90f7158c236a # v2
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
