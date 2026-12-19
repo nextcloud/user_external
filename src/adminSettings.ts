@@ -1,3 +1,4 @@
+import '@nextcloud/dialogs/style.css'
 import { createApp } from 'vue'
 import AdminSettings from './views/AdminSettings.vue'
 
