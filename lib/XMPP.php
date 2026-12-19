@@ -1,10 +1,9 @@
 <?php
 
 /**
- * Copyright (c) 2019 Sebastian Sterk <sebastian@wiuwiu.de>
- * This file is licensed under the Affero General Public License version 3 or
- * later.
- * See the COPYING-README file.
+ * SPDX-FileCopyrightText: 2019-2026 Nextcloud GmbH and Nextcloud contributors
+ * SPDX-FileCopyrightText: 2019 Sebastian Sterk <sebastian@wiuwiu.de>
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
 namespace OCA\UserExternal;
