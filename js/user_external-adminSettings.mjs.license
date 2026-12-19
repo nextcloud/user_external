@@ -105,7 +105,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 0.28.0
 	- license: MIT
 - vue-material-design-icons
-	- version: 5.3.1
+	- version: 5.4.0
 	- license: MIT
 - vue-router
 	- version: 5.0.4
