@@ -6,6 +6,7 @@
  * later.
  * See the COPYING-README file.
  */
+
 namespace OCA\UserExternal;
 
 /**
@@ -17,7 +18,6 @@ namespace OCA\UserExternal;
  * @license  http://www.gnu.org/licenses/agpl AGPL
  * @link     http://github.com/owncloud/apps
  */
-
 
 class SSH extends Base {
 	private $host;
