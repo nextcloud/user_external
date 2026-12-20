@@ -103,7 +103,7 @@ This file is generated from multiple sources. Included packages:
 	- version: 7.8.6
 	- license: ISC
 - user_external
-	- version: 4.1.0
+	- version: 4.2.0-dev.1
 	- license: AGPL-3.0-or-later
 - vite
 	- version: 7.3.8
