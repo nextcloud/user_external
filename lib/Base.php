@@ -8,9 +8,11 @@
 
 namespace OCA\UserExternal;
 
+use OCP\HintException;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use OCP\L10N\IFactory;
 use OCP\Server;
 use Psr\Log\LoggerInterface;
 
@@ -204,6 +206,32 @@ abstract class Base extends \OC\User\Backend {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Report that the external service could not be reached.
+	 *
+	 * For a user stored in this backend this throws, so the outage is not
+	 * taken for a wrong password, e.g. by the periodic app password check.
+	 * For other login names it returns false, so other user backends are
+	 * still asked.
+	 *
+	 * @param string $uid The username
+	 * @param string $message The error to log
+	 *
+	 * @return bool Always false
+	 * @throws HintException If $uid is stored in this backend
+	 */
+	protected function serviceUnavailable(string $uid, string $message): bool {
+		$this->logger->error($message, ['app' => 'user_external']);
+		if ($this->userExists($uid)) {
+			$l = Server::get(IFactory::class)->get('user_external');
+			throw new HintException(
+				$l->t('Login is temporarily unavailable'),
+				$l->t('The login server cannot be reached. Please try again later.'),
+			);
+		}
+		return false;
 	}
 
 	/**

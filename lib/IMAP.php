@@ -127,9 +127,9 @@ class IMAP extends Base {
 			   || $errorcode === 28) {
 			# This is not defined in PHP-8.x
 			# 28: CURLE_OPERATION_TIMEDOUT
-			$this->logger->error(
-				'ERROR: Could not connect to imap server via curl: ' . curl_strerror($errorcode),
-				['app' => 'user_external']
+			return $this->serviceUnavailable(
+				$uid,
+				'ERROR: Could not connect to imap server via curl: ' . curl_strerror($errorcode)
 			);
 		} elseif ($errorcode === 9
 			   || $errorcode === 67
@@ -143,9 +143,9 @@ class IMAP extends Base {
 				['app' => 'user_external']
 			);
 		} else {
-			$this->logger->error(
-				'ERROR: IMAP server returned an error: ' . $errorcode . ' / ' . curl_strerror($errorcode),
-				['app' => 'user_external']
+			return $this->serviceUnavailable(
+				$uid,
+				'ERROR: IMAP server returned an error: ' . $errorcode . ' / ' . curl_strerror($errorcode)
 			);
 		}
 
