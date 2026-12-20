@@ -280,20 +280,46 @@ abstract class Base extends \OC\User\Backend {
 	 *
 	 * @param string $uid The login name (uid or email address)
 	 * @param string $password The password
-	 * @return string|false The uid on success, false otherwise
+	 * @return string|false The uid on success, false otherwise; a login that differs from a stored uid only in letter case returns the stored uid if the external service accepts the password for it
 	 */
 	public function checkPassword($uid, $password) {
 		$result = $this->authenticate($uid, $password);
-		if ($result !== false) {
+		if ($result === false) {
+			$resolvedUid = $this->resolveUid($uid);
+			if ($resolvedUid === $uid) {
+				return false;
+			}
+			$result = $this->authenticate($resolvedUid, $password);
+			if ($result === false) {
+				return false;
+			}
+		}
+
+		$storedUid = $this->storedUid($result);
+		if ($storedUid === $result || $this->authenticate($storedUid, $password) === false) {
 			return $result;
 		}
+		return $storedUid;
+	}
 
-		$resolvedUid = $this->resolveUid($uid);
-		if ($resolvedUid === $uid) {
-			return false;
-		}
+	/**
+	 * Get the uid as stored in this backend, matched case-insensitively.
+	 *
+	 * @param string $uid The username
+	 * @return string The stored uid, or $uid if it is not stored
+	 */
+	private function storedUid(string $uid): string {
+		$query = $this->db->getQueryBuilder();
+		$query->select('uid')
+			->from('users_external')
+			->where($query->expr()->iLike('uid', $query->createNamedParameter($this->db->escapeLikeParameter($uid))))
+			->andWhere($query->expr()->eq('backend', $query->createNamedParameter($this->backend)))
+			->setMaxResults(1);
+		$result = $query->executeQuery();
+		$storedUid = $result->fetchOne();
+		$result->closeCursor();
 
-		return $this->authenticate($resolvedUid, $password);
+		return is_string($storedUid) ? $storedUid : $uid;
 	}
 
 	/**
