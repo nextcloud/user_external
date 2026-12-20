@@ -92,7 +92,7 @@ class WebDavAuth extends Base {
 		]]);
 		$responseHeaders = $this->fetchUrl($url, $context);
 		if ($responseHeaders === null) {
-			$this->logger->error('Not possible to connect to WebDAV URL: "' . $url . '"', ['app' => 'user_external']);
+			$this->serviceUnavailable($uid, 'Not possible to connect to WebDAV URL: "' . $url . '"');
 			return null;
 		}
 
@@ -122,7 +122,7 @@ class WebDavAuth extends Base {
 		]]);
 		$challengeHeaders = $this->fetchUrl($url, $challengeContext);
 		if ($challengeHeaders === null) {
-			$this->logger->error('Not possible to connect to WebDAV URL: "' . $url . '"', ['app' => 'user_external']);
+			$this->serviceUnavailable($uid, 'Not possible to connect to WebDAV URL: "' . $url . '"');
 			return null;
 		}
 
@@ -227,7 +227,7 @@ class WebDavAuth extends Base {
 		]]);
 		$responseHeaders = $this->fetchUrl($url, $context);
 		if ($responseHeaders === null) {
-			$this->logger->error('Digest authenticated request failed for WebDAV URL: "' . $url . '"', ['app' => 'user_external']);
+			$this->serviceUnavailable($uid, 'Digest authenticated request failed for WebDAV URL: "' . $url . '"');
 			return null;
 		}
 

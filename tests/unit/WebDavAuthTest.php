@@ -15,6 +15,7 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
+use OCP\HintException;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
@@ -186,9 +187,27 @@ class WebDavAuthTest extends TestCase {
 	public function testBasicAuthConnectionFailureReturnsFalse(): void {
 		$backend = $this->makeBackend();
 		$backend->fetchResponses = [null];
+		$this->db->method('getQueryBuilder')->willReturn($this->mockQueryBuilder(0));
 		$this->logger->expects($this->once())->method('error');
 
 		$this->assertFalse($backend->checkPassword('user', 'pass'));
+	}
+
+	public function testBasicAuthConnectionFailureThrowsForStoredUser(): void {
+		$backend = $this->makeBackend();
+		$backend->fetchResponses = [null];
+		$this->db->method('getQueryBuilder')->willReturn($this->mockQueryBuilder(1));
+
+		$this->expectException(HintException::class);
+		$backend->checkPassword('user', 'pass');
+	}
+
+	public function testBasicAuthWrongPasswordForStoredUserReturnsFalse(): void {
+		$backend = $this->makeBackend();
+		$backend->fetchResponses = [['HTTP/1.1 401 Unauthorized']];
+		$this->db->method('getQueryBuilder')->willReturn($this->mockQueryBuilder(1));
+
+		$this->assertFalse($backend->checkPassword('user', 'wrong'));
 	}
 
 	// -------------------------------------------------------------------------
@@ -229,9 +248,19 @@ class WebDavAuthTest extends TestCase {
 	public function testDigestAuthConnectionFailureOnChallengeReturnsFalse(): void {
 		$backend = $this->makeBackend('https://example.com/dav', 'digest');
 		$backend->fetchResponses = [null]; // server unreachable
+		$this->db->method('getQueryBuilder')->willReturn($this->mockQueryBuilder(0));
 		$this->logger->expects($this->atLeast(1))->method('error');
 
 		$this->assertFalse($backend->checkPassword('user', 'pass'));
+	}
+
+	public function testDigestAuthConnectionFailureOnChallengeThrowsForStoredUser(): void {
+		$backend = $this->makeBackend('https://example.com/dav', 'digest');
+		$backend->fetchResponses = [null];
+		$this->db->method('getQueryBuilder')->willReturn($this->mockQueryBuilder(1));
+
+		$this->expectException(HintException::class);
+		$backend->checkPassword('user', 'pass');
 	}
 
 	public function testDigestAuthNoChallengeHeaderReturnsFalse(): void {
@@ -248,6 +277,7 @@ class WebDavAuthTest extends TestCase {
 			$this->digestChallenge(),
 			null, // authenticated request fails
 		];
+		$this->db->method('getQueryBuilder')->willReturn($this->mockQueryBuilder(0));
 		$this->logger->expects($this->once())->method('error');
 
 		$this->assertFalse($backend->checkPassword('user', 'pass'));
