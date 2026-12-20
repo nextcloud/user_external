@@ -92,7 +92,7 @@ class XMPP extends Base {
 		}
 	}
 
-	public function checkPassword($uid, $password) {
+	protected function authenticate($uid, $password) {
 		$pdo = new \PDO("mysql:host=$this->host;dbname=$this->xmppDb", $this->xmppDbUser, $this->xmppDbPassword);
 		if (isset($uid)
 		   && isset($password)) {

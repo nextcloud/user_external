@@ -23,9 +23,7 @@ class BasicAuth extends Base {
 	 *
 	 * @return true/false
 	 */
-	public function checkPassword($uid, $password) {
-		$uid = $this->resolveUid($uid);
-
+	protected function authenticate($uid, $password) {
 		/*
 		 * Connect without user/name password to make sure
 		 * URL is indeed authenticating or not...

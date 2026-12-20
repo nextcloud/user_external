@@ -68,9 +68,7 @@ class IMAP extends Base {
 	 *
 	 * @return true/false
 	 */
-	public function checkPassword($uid, $password) {
-		$uid = $this->resolveUid($uid);
-
+	protected function authenticate($uid, $password) {
 		// Replace escaped @ symbol in uid (which is a mail address)
 		// but only if there is no @ symbol and if there is a %40 inside the uid
 		if (!(strpos($uid, '@') !== false) && (strpos($uid, '%40') !== false)) {

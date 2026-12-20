@@ -20,7 +20,7 @@ use Test\Traits\UserTrait;
  * Minimal concrete implementation of Base for integration testing.
  */
 class ConcreteBase extends Base {
-	public function checkPassword($uid, $password): bool|string {
+	protected function authenticate($uid, $password): bool|string {
 		return false;
 	}
 }
