@@ -4,6 +4,19 @@ Starting from v3.0.0, all notable changes to this project will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.1] - 2026-12-20
+
+### Fixed
+- Send the login name to the IMAP server as entered, instead of replacing an email address with the uid of an account that has it
+  [#374](https://github.com/nextcloud/user_external/pull/374)
+- Show "Login is temporarily unavailable" instead of marking app passwords invalid when the login server cannot be reached
+  [#376](https://github.com/nextcloud/user_external/pull/376)
+- Keep one account per user when logging in with a different letter case
+  [#379](https://github.com/nextcloud/user_external/pull/379)
+
+### Changed
+- Dependency updates
+
 ## [4.1.0] - 2026-12-19
 
 ### Added
