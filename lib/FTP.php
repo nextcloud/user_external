@@ -40,9 +40,7 @@ class FTP extends Base {
 	 *
 	 * @return true/false
 	 */
-	public function checkPassword($uid, $password) {
-		$uid = $this->resolveUid($uid);
-
+	protected function authenticate($uid, $password) {
 		if (array_search($this->protocol, stream_get_wrappers()) === false) {
 			$this->logger->error(
 				'ERROR: Stream wrapper not available: ' . $this->protocol,

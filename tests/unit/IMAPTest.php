@@ -164,6 +164,16 @@ class IMAPTest extends TestCase {
 		$this->assertSame('User:pass', $backend->capturedOptions[CURLOPT_USERPWD]);
 	}
 
+	public function testEmailLoginIsSentAsEnteredWhenAnAccountWithThatEmailExists(): void {
+		$backend = $this->makeBackend();
+		$this->userManager->expects($this->never())->method('getByEmail');
+
+		$this->db->method('getQueryBuilder')->willReturn($this->mockQueryBuilder(1));
+
+		$this->assertSame('bob@example.org', $backend->checkPassword('bob@example.org', 'pass'));
+		$this->assertSame('bob@example.org:pass', $backend->capturedOptions[CURLOPT_USERPWD]);
+	}
+
 	public function testLoginDeniedReturnsFalseAndLogsError(): void {
 		$backend = $this->makeBackend();
 		$backend->curlErrorCode = 67; // CURLE_LOGIN_DENIED

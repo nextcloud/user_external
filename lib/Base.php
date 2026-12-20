@@ -244,12 +244,46 @@ abstract class Base extends \OC\User\Backend {
 	}
 
 	/**
+	 * Check a login against the external service without logging the user in.
+	 *
+	 * The login name is checked as entered first. If that fails and it is the
+	 * email address of an account stored in this backend under another uid,
+	 * that uid is checked instead.
+	 *
+	 * @param string $uid The login name (uid or email address)
+	 * @param string $password The password
+	 * @return string|false The uid on success, false otherwise
+	 */
+	public function checkPassword($uid, $password) {
+		$result = $this->authenticate($uid, $password);
+		if ($result !== false) {
+			return $result;
+		}
+
+		$resolvedUid = $this->resolveUid($uid);
+		if ($resolvedUid === $uid) {
+			return false;
+		}
+
+		return $this->authenticate($resolvedUid, $password);
+	}
+
+	/**
+	 * Authenticate a login name against the external service and store the
+	 * user on success.
+	 *
+	 * @param string $uid The login name
+	 * @param string $password The password
+	 * @return string|false The uid on success, false otherwise
+	 */
+	abstract protected function authenticate($uid, $password);
+
+	/**
 	 * Resolve a login name to a uid stored in this backend.
 	 *
 	 * Since Nextcloud 32, when a user logs in with their account email address,
 	 * the email is passed directly to checkPassword() instead of the uid.
-	 * This method maps the email back to the uid stored in users_external so
-	 * that backends can authenticate correctly regardless of how the user logged in.
+	 * This method maps the email back to the uid stored in users_external.
 	 *
 	 * @param string $loginName The login name (uid or email address)
 	 * @return string The resolved uid, or the original loginName if no match is found

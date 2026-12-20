@@ -36,9 +36,7 @@ class SSH extends Base {
 	 *
 	 * @return true/false
 	 */
-	public function checkPassword($uid, $password) {
-		$uid = $this->resolveUid($uid);
-
+	protected function authenticate($uid, $password) {
 		if (!extension_loaded('ssh2')) {
 			$this->logger->error(
 				'ERROR: php-ssh2 PECL module missing',
