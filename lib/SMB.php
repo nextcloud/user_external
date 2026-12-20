@@ -70,9 +70,7 @@ class SMB extends Base {
 	 *
 	 * @return true/false
 	 */
-	public function checkPassword($uid, $password) {
-		$uid = $this->resolveUid($uid);
-
+	protected function authenticate($uid, $password) {
 		// Check with an invalid password, if the user authenticates then fail
 		$attemptWithInvalidPassword = $this->tryAuthentication($uid, base64_encode($password));
 		if (is_string($attemptWithInvalidPassword)) {

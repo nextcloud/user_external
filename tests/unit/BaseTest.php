@@ -27,8 +27,14 @@ use Psr\Log\LoggerInterface;
  * Minimal concrete implementation of Base for testing.
  */
 class ConcreteBase extends Base {
-	public function checkPassword($uid, $password): bool|string {
-		return false;
+	/** @var list<string> Login names the external service accepts */
+	public array $acceptedLogins = [];
+	/** @var list<string> Login names passed to authenticate(), in order */
+	public array $attempts = [];
+
+	protected function authenticate($uid, $password): bool|string {
+		$this->attempts[] = $uid;
+		return in_array($uid, $this->acceptedLogins, true) ? $uid : false;
 	}
 }
 
@@ -167,6 +173,46 @@ class BaseTest extends TestCase {
 		$result = $method->invoke($this->backend, 'shared@example.com');
 
 		$this->assertSame('bob', $result);
+	}
+
+	// -------------------------------------------------------------------------
+	// checkPassword
+	// -------------------------------------------------------------------------
+
+	public function testCheckPasswordUsesLoginNameAsEntered(): void {
+		$this->backend->acceptedLogins = ['john@example.com'];
+		$this->userManager->expects($this->never())->method('getByEmail');
+
+		$this->assertSame('john@example.com', $this->backend->checkPassword('john@example.com', 'secret'));
+		$this->assertSame(['john@example.com'], $this->backend->attempts);
+	}
+
+	public function testCheckPasswordFallsBackToUidStoredForEmail(): void {
+		$this->backend->acceptedLogins = ['john'];
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('john');
+		$this->userManager->method('getByEmail')->with('john@example.com')->willReturn([$user]);
+
+		$qb = $this->mockQueryBuilder();
+		$qb->method('executeQuery')->willReturn($this->mockCountResult(1));
+		$this->db->method('getQueryBuilder')->willReturn($qb);
+
+		$this->assertSame('john', $this->backend->checkPassword('john@example.com', 'secret'));
+		$this->assertSame(['john@example.com', 'john'], $this->backend->attempts);
+	}
+
+	public function testCheckPasswordFailsWithoutRetryWhenEmailIsNotMapped(): void {
+		$this->userManager->method('getByEmail')->willReturn([]);
+
+		$this->assertFalse($this->backend->checkPassword('john@example.com', 'secret'));
+		$this->assertSame(['john@example.com'], $this->backend->attempts);
+	}
+
+	public function testCheckPasswordFailsWithoutRetryForPlainUsername(): void {
+		$this->userManager->expects($this->never())->method('getByEmail');
+
+		$this->assertFalse($this->backend->checkPassword('john', 'secret'));
+		$this->assertSame(['john'], $this->backend->attempts);
 	}
 
 	// -------------------------------------------------------------------------

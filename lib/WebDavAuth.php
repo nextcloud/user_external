@@ -39,9 +39,7 @@ class WebDavAuth extends Base {
 	 * @param string $password The password
 	 * @return string|false The uid on success, false on failure
 	 */
-	public function checkPassword($uid, $password) {
-		$uid = $this->resolveUid($uid);
-
+	protected function authenticate($uid, $password) {
 		$parsed = parse_url($this->webDavAuthUrl);
 		if ($parsed === false
 			|| !isset($parsed['scheme'], $parsed['host'])
