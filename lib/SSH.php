@@ -45,6 +45,12 @@ class SSH extends Base {
 			return false;
 		}
 		$connection = ssh2_connect($this->host, $this->port);
+		if ($connection === false) {
+			return $this->serviceUnavailable(
+				$uid,
+				'ERROR: Could not connect to SSH server: ' . $this->host . ':' . $this->port
+			);
+		}
 		if (ssh2_auth_password($connection, $uid, $password)) {
 			$this->storeUser($uid);
 			return $uid;

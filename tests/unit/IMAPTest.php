@@ -15,6 +15,7 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
+use OCP\HintException;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
@@ -172,6 +173,43 @@ class IMAPTest extends TestCase {
 
 		$this->assertSame('bob@example.org', $backend->checkPassword('bob@example.org', 'pass'));
 		$this->assertSame('bob@example.org:pass', $backend->capturedOptions[CURLOPT_USERPWD]);
+	}
+
+	public function testUnresolvableHostThrowsForStoredUser(): void {
+		$backend = $this->makeBackend();
+		$backend->curlErrorCode = CURLE_COULDNT_RESOLVE_HOST;
+		$this->db->method('getQueryBuilder')->willReturn($this->mockQueryBuilder(1));
+
+		$this->expectException(HintException::class);
+		$backend->checkPassword('user', 'pass');
+	}
+
+	public function testConnectionFailureThrowsForStoredUser(): void {
+		$backend = $this->makeBackend();
+		$backend->curlErrorCode = CURLE_COULDNT_CONNECT;
+		$this->db->method('getQueryBuilder')->willReturn($this->mockQueryBuilder(1));
+
+		$this->expectException(HintException::class);
+		$backend->checkPassword('user', 'pass');
+	}
+
+	public function testConnectionFailureReturnsFalseForUnknownUser(): void {
+		$backend = $this->makeBackend();
+		$backend->curlErrorCode = CURLE_COULDNT_CONNECT;
+		$this->db->method('getQueryBuilder')->willReturn($this->mockQueryBuilder(0));
+		$this->logger->expects($this->once())
+			->method('error')
+			->with($this->stringContains('Could not connect'));
+
+		$this->assertFalse($backend->checkPassword('user', 'pass'));
+	}
+
+	public function testLoginDeniedForStoredUserReturnsFalse(): void {
+		$backend = $this->makeBackend();
+		$backend->curlErrorCode = 67; // CURLE_LOGIN_DENIED
+		$this->db->method('getQueryBuilder')->willReturn($this->mockQueryBuilder(1));
+
+		$this->assertFalse($backend->checkPassword('user', 'wrongpass'));
 	}
 
 	public function testLoginDeniedReturnsFalseAndLogsError(): void {
