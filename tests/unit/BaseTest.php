@@ -182,6 +182,9 @@ class BaseTest extends TestCase {
 	public function testCheckPasswordUsesLoginNameAsEntered(): void {
 		$this->backend->acceptedLogins = ['john@example.com'];
 		$this->userManager->expects($this->never())->method('getByEmail');
+		$qb = $this->mockQueryBuilder();
+		$qb->method('executeQuery')->willReturn($this->mockCountResult(0));
+		$this->db->method('getQueryBuilder')->willReturn($qb);
 
 		$this->assertSame('john@example.com', $this->backend->checkPassword('john@example.com', 'secret'));
 		$this->assertSame(['john@example.com'], $this->backend->attempts);
@@ -199,6 +202,41 @@ class BaseTest extends TestCase {
 
 		$this->assertSame('john', $this->backend->checkPassword('john@example.com', 'secret'));
 		$this->assertSame(['john@example.com', 'john'], $this->backend->attempts);
+	}
+
+	public function testCheckPasswordReturnsTheStoredSpellingOfTheUid(): void {
+		$this->backend->acceptedLogins = ['John', 'john'];
+		$result = $this->createMock(IResult::class);
+		$result->method('fetchOne')->willReturn('john');
+		$qb = $this->mockQueryBuilder();
+		$qb->method('executeQuery')->willReturn($result);
+		$this->db->method('getQueryBuilder')->willReturn($qb);
+
+		$this->assertSame('john', $this->backend->checkPassword('John', 'secret'));
+		$this->assertSame(['John', 'john'], $this->backend->attempts);
+	}
+
+	public function testCheckPasswordKeepsTheUidAsEnteredWhenTheServiceRejectsTheStoredSpelling(): void {
+		$this->backend->acceptedLogins = ['John'];
+		$result = $this->createMock(IResult::class);
+		$result->method('fetchOne')->willReturn('john');
+		$qb = $this->mockQueryBuilder();
+		$qb->method('executeQuery')->willReturn($result);
+		$this->db->method('getQueryBuilder')->willReturn($qb);
+
+		$this->assertSame('John', $this->backend->checkPassword('John', 'secret'));
+		$this->assertSame(['John', 'john'], $this->backend->attempts);
+	}
+
+	public function testCheckPasswordReturnsTheUidAsEnteredWhenItIsNotStored(): void {
+		$this->backend->acceptedLogins = ['John'];
+		$result = $this->createMock(IResult::class);
+		$result->method('fetchOne')->willReturn(false);
+		$qb = $this->mockQueryBuilder();
+		$qb->method('executeQuery')->willReturn($result);
+		$this->db->method('getQueryBuilder')->willReturn($qb);
+
+		$this->assertSame('John', $this->backend->checkPassword('John', 'secret'));
 	}
 
 	public function testCheckPasswordFailsWithoutRetryWhenEmailIsNotMapped(): void {

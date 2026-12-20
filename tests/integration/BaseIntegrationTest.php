@@ -20,7 +20,18 @@ use Test\Traits\UserTrait;
  * Minimal concrete implementation of Base for integration testing.
  */
 class ConcreteBase extends Base {
+	/** @var array<string, string> Passwords of the external service's accounts, by login name */
+	public array $accounts = [];
+	public bool $caseSensitive = false;
+
 	protected function authenticate($uid, $password): bool|string {
+		foreach ($this->accounts as $login => $accountPassword) {
+			$sameLogin = $this->caseSensitive ? $login === $uid : mb_strtolower($login) === mb_strtolower($uid);
+			if ($sameLogin && $accountPassword === $password) {
+				$this->storeUser($uid);
+				return $uid;
+			}
+		}
 		return false;
 	}
 }
@@ -91,6 +102,49 @@ class BaseIntegrationTest extends TestCase {
 		$this->storeUser('alice'); // second call must not throw or duplicate
 
 		$this->assertSame(1, $this->backend->countUsers());
+	}
+
+	// -------------------------------------------------------------------------
+	// checkPassword: letter case of the returned uid
+	// -------------------------------------------------------------------------
+
+	public function testCheckPasswordKeepsTheSpellingOfTheFirstLogin(): void {
+		$this->backend->accounts = ['bob' => 'secret'];
+
+		$this->assertSame('Bob', $this->backend->checkPassword('Bob', 'secret'));
+		$this->assertSame('Bob', $this->backend->checkPassword('bob', 'secret'));
+		$this->assertSame('Bob', $this->backend->checkPassword('BOB', 'secret'));
+		$this->assertSame(1, $this->backend->countUsers());
+	}
+
+	public function testCheckPasswordKeepsAccountsApartThatACaseSensitiveServiceTellsApart(): void {
+		$this->backend->caseSensitive = true;
+		$this->backend->accounts = ['Bob' => 'bob-upper', 'bob' => 'bob-lower'];
+
+		$this->assertSame('Bob', $this->backend->checkPassword('Bob', 'bob-upper'));
+		$this->assertSame('bob', $this->backend->checkPassword('bob', 'bob-lower'));
+		$this->assertFalse($this->backend->checkPassword('bob', 'bob-upper'));
+	}
+
+	public function testCheckPasswordIgnoresUsersOfOtherBackends(): void {
+		$other = new ConcreteBase($this->backendName . '-other');
+		$other->accounts = ['bob' => 'secret'];
+		$other->checkPassword('bob', 'secret');
+		$this->backend->accounts = ['bob' => 'secret'];
+
+		try {
+			$this->assertSame('Bob', $this->backend->checkPassword('Bob', 'secret'));
+		} finally {
+			$other->deleteUser('bob');
+		}
+	}
+
+	public function testCheckPasswordDoesNotTreatLikeWildcardsAsPattern(): void {
+		$this->backend->accounts = ['bob' => 'secret', 'b_b' => 'secret', 'b%' => 'secret'];
+		$this->backend->checkPassword('bob', 'secret');
+
+		$this->assertSame('b_b', $this->backend->checkPassword('b_b', 'secret'));
+		$this->assertSame('b%', $this->backend->checkPassword('b%', 'secret'));
 	}
 
 	// -------------------------------------------------------------------------
