@@ -36,11 +36,10 @@ class BasicAuth extends Base {
 		);
 		$canary = get_headers($this->authUrl, 1, $context);
 		if (!$canary) {
-			$this->logger->error(
-				'ERROR: Not possible to connect to BasicAuth Url: ' . $this->authUrl,
-				['app' => 'user_external']
+			return $this->serviceUnavailable(
+				$uid,
+				'ERROR: Not possible to connect to BasicAuth Url: ' . $this->authUrl
 			);
-			return false;
 		}
 		if (!isset(array_change_key_case($canary, CASE_LOWER)['www-authenticate'])) {
 			$this->logger->error(
@@ -60,11 +59,10 @@ class BasicAuth extends Base {
 		$headers = get_headers($this->authUrl, 1, $context);
 
 		if (!$headers) {
-			$this->logger->error(
-				'ERROR: Not possible to connect to BasicAuth Url: ' . $this->authUrl,
-				['app' => 'user_external']
+			return $this->serviceUnavailable(
+				$uid,
+				'ERROR: Not possible to connect to BasicAuth Url: ' . $this->authUrl
 			);
-			return false;
 		}
 		/* get_headers() follows redirects up to a maximum (default: 20)
 		 * the response code of the last request is stored in the numerically greatest item
